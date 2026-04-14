@@ -78,6 +78,10 @@ public class Card : MonoBehaviour
         GetComponent<Image>().color = newColor;
     }
 
+    public void SetImage(Sprite sprite)
+    {
+        GetComponent<Image>().sprite = sprite;
+    }
 
 
 }

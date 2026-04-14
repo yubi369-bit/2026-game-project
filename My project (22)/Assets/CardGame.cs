@@ -5,10 +5,12 @@ using System.Collections.Generic;
 public class CardGame : MonoBehaviour
 {
 
+    public List<Sprite> sprites = new List<Sprite>();
     public List<Card> cards = new List<Card>();
     private Card firstCard = null;
     private Card SecondCard = null;
     private bool isChecking = false;
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,6 +25,8 @@ public class CardGame : MonoBehaviour
         for (int i = 0; i < pairNumbers.Count; ++i)
         {
             cards[i].SetCardNumber(pairNumbers[i]);
+
+            cards[i].SetImage(sprites[pairNumbers[i]]);
         }
 
         //µÚÁý±â
