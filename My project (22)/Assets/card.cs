@@ -1,87 +1,87 @@
-using System.Globalization;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
+using System.Collections;
 
 public class Card : MonoBehaviour
 {
+    public GameObject front; // 앞면
 
-    public float rotateY;
-    public TextMeshProUGUI text;
-    public bool isFront = true;
-    private Quaternion flipRotation = Quaternion.Euler(0, 180f, 0);
-    private Quaternion originRotation = Quaternion.Euler(0, 0, 0);
-    public int number;
-    public CardGame cardGame;
-    public bool isMatched = false;
+    public int cardID; // 카드 번호
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public bool isMatched = false; // 이미 맞춘 카드인지
 
-    // Update is called once per frame
-    //&& = and || = or
-    // 0 => 180 => -180 => 0
+    bool isFlipped = false;
+    bool isAnimating = false;
 
-    //x<180
-    //
-    void Update()
+    Vector3 originalScale;
+
+    void Start()
     {
-        
-        float currentY = transform.eulerAngles.y;
+        if (front != null)
+            front.SetActive(false);
 
-        if (isFront)
-        {
-            transform.rotation = Quaternion.Slerp(transform.rotation, originRotation, rotateY * Time.deltaTime);
-        }
+        originalScale = transform.localScale;
+    }
 
-        else
-        {
-            transform.rotation = Quaternion.Slerp(transform.rotation, flipRotation, rotateY * Time.deltaTime);
-
-        }
-            /*if (currentY < 180 && currentY >= 0)
-            {
-                transform.Rotate(0, rotateY, 0);
-            }
-            else if (isClick)
-            {
-                transform.Rotate(0, rotateY, 0);
-            }*/
-        }
-    public void ClickCard()
+    void OnMouseDown()
     {
         if (isMatched)
+            return;
+
+        GameManager gm =
+            FindFirstObjectByType<GameManager>();
+
+        // 카드 비교 중이면 클릭 막기
+        if (gm.isChecking)
+            return;
+
+        if (!isAnimating)
         {
+            StartCoroutine(FlipAnimation());
 
+            gm.SelectCard(this);
         }
-        else
+    }
+
+    public IEnumerator FlipAnimation()
+    {
+        isAnimating = true;
+
+        // 접기
+        for (float i = 1; i >= 0; i -= 0.1f)
         {
-            cardGame.OnClickCard(this);
+            transform.localScale =
+                new Vector3(originalScale.x * i,
+                            originalScale.y,
+                            originalScale.z);
+
+            yield return new WaitForSeconds(0.02f);
+        }
+
+        // 앞뒤 전환
+        isFlipped = !isFlipped;
+
+        if (front != null)
+            front.SetActive(isFlipped);
+
+        // 펼치기
+        for (float i = 0; i <= 1; i += 0.1f)
+        {
+            transform.localScale =
+                new Vector3(originalScale.x * i,
+                            originalScale.y,
+                            originalScale.z);
+
+            yield return new WaitForSeconds(0.02f);
+        }
+
+        isAnimating = false;
+    }
+
+    public void FlipBack()
+    {
+        if (!isMatched && !isAnimating)
+        {
+            StartCoroutine(FlipAnimation());
         }
     }
-
-
-    public void Flip(bool isFront)
-    {
-        this.isFront = isFront;
-    }
-
-    public void SetCardNumber(int newNumber)
-    {
-        text = GetComponentInChildren<TextMeshProUGUI>();
-        number = newNumber;
-        text.text = number.ToString();
-    }
-
-    public void ChangeColor(Color newColor)
-    {
-        GetComponent<Image>().color = newColor;
-    }
-
-    public void SetImage(Sprite sprite)
-    {
-        GetComponent<Image>().sprite = sprite;
-    }
-
-
 }
